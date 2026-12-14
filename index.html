@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSc Computer Science Report — Computational Calculator Suite</title>
+    <style>
+        /* ==========================================================================
+           ACADEMIC REPORT DESIGN SYSTEM (ALIGNED WITH CALCULATOR SUITE UI)
+           ========================================================================== */
+        :root {
+            --bg-body: #f4f7fb;
+            --bg-gradient: linear-gradient(180deg, #eef3f9 0%, #f4f7fb 100%);
+            --bg-surface: #ffffff;
+            --bg-surface-2: #f8fafd;
+            --bg-input: #f1f5fb;
+            --border-color: #dce4f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.1);
+            --cyan: #0891b2;
+            --emerald: #059669;
+            --emerald-soft: rgba(5, 150, 105, 0.11);
+            --rose: #e11d48;
+            --amber: #d97706;
+            --amber-soft: rgba(217, 119, 6, 0.11);
+            --purple: #7c3aed;
+            --purple-soft: rgba(124, 58, 237, 0.11);
+            --shadow-lg: 0 12px 28px -8px rgba(15, 23, 42, 0.08);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #090d16;
+            --bg-gradient: linear-gradient(180deg, #090d16 0%, #0d1322 100%);
+            --bg-surface: #111827;
+            --bg-surface-2: #1a2333;
+            --bg-input: #0b111e;
+            --border-color: #243044;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --cyan: #06b6d4;
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --rose: #ef4444;
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.15);
+            --purple: #a855f7;
+            --purple-soft: rgba(168, 85, 247, 0.16);
+            --shadow-lg: 0 20px 35px -12px rgba(0, 0, 0, 0.55);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-gradient);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.65;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Sticky Header */
+        header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            padding: 12px 24px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #0891b2);
+            color: #fff;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-title { font-size: 15.5px; font-weight: 800; color: var(--text-primary); }
+        .student-meta-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+
+        .student-pill, .enroll-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .student-pill {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.22);
+        }
+
+        .enroll-pill {
+            font-family: var(--font-mono);
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border: 1px solid rgba(5, 150, 105, 0.24);
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-links a:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-2);
+            color: var(--text-primary);
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover { border-color: var(--accent); }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        /* Academic Cover Banner */
+        .cover-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0891b2 100%);
+            color: #ffffff;
+            padding: 52px 24px;
+            border-bottom: 4px solid #06b6d4;
+        }
+
+        .cover-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .report-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .cover-banner h1 {
+            font-size: clamp(24px, 3.8vw, 36px);
+            font-weight: 800;
+            line-height: 1.22;
+            margin-bottom: 12px;
+        }
+
+        .cover-banner p {
+            max-width: 840px;
+            font-size: 15.5px;
+            color: #e0f2fe;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+
+        /* High-contrast inline code pill specifically inside the dark cover banner */
+        .cover-banner code {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            color: #7dd3fc;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 13.5px;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        /* Clean 3x2 Metadata Grid (Desktop) -> 2x3 (Tablet) -> 1-col (Mobile) */
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 960px) {
+            .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 600px) {
+            .meta-grid { grid-template-columns: 1fr; }
+        }
+
+        .meta-card {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 14px 18px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .meta-card label {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #93c5fd;
+            margin-bottom: 4px;
+        }
+
+        .meta-card span {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #ffffff;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.35;
+        }
+
+        /* Layout */
+        main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 24px 56px;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .kpi-num {
+            font-family: var(--font-mono);
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .kpi-txt {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 28px 32px;
+            margin-bottom: 26px;
+            box-shadow: var(--shadow-lg);
+            scroll-margin-top: 84px;
+        }
+
+        .sec-title-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .sec-num {
+            background: var(--accent);
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 7px;
+        }
+
+        .sec-title-bar h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        p {
+            font-size: 14.5px;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        ul.styled-list, ol.styled-list {
+            margin-left: 22px;
+            margin-bottom: 16px;
+            font-size: 14.5px;
+            color: var(--text-secondary);
+        }
+
+        ul.styled-list li, ol.styled-list li {
+            margin-bottom: 7px;
+        }
+
+        ul.styled-list strong, ol.styled-list strong {
+            color: var(--text-primary);
+        }
+
+        code {
+            font-family: var(--font-mono);
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--accent);
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 12.5px;
+        }
+
+        .callout-box {
+            background: var(--accent-soft);
+            border-left: 4px solid var(--accent);
+            border-radius: 0 12px 12px 0;
+            padding: 15px 18px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        /* Architecture Layers */
+        .arch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .arch-card {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .arch-tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .arch-card h3 {
+            font-size: 15.5px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .arch-card p {
+            font-size: 13.5px;
+            margin-bottom: 0;
+        }
+
+        /* Module Overview Cards Grid */
+        .mod-overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mod-summary-card {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--accent);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .mod-summary-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .mod-summary-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .mod-num-badge {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .mod-summary-card h3 {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .mod-summary-card p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .mod-purpose {
+            font-size: 12.5px;
+            color: var(--text-primary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        /* Interactive Module Explorer */
+        .mod-tab-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .mod-tab {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mod-tab:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .mod-tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .mod-viewer {
+            background: var(--bg-surface-2);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent);
+            border-radius: 14px;
+            padding: 22px 24px;
+        }
+
+        .mod-viewer-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 18px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .mod-viewer-grid { grid-template-columns: 1fr; }
+        }
+
+        .detail-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .detail-panel h4 {
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .example-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .example-item span {
+            color: var(--emerald);
+            font-weight: 700;
+        }
+
+        /* Verification Table */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-top: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        th, td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        th {
+            background: var(--bg-surface-2);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .pass-pill {
+            display: inline-block;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        footer {
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            padding: 18px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        @media print {
+            header, .mod-tab-bar, .header-actions { display: none !important; }
+            .card { box-shadow: none; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">&Sigma;&fnof;</div>
+                <div>
+                    <div class="brand-title">MSc Computer Science — University Submission Report</div>
+                    <div class="student-meta-bar">
+                        <span class="student-pill">&#127891; Student: Urvi Dineshbhai Bhatti</span>
+                        <span class="enroll-pill">&#128196; Enrollment No: 2878059</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-links" aria-label="Report Sections">
+                <a href="#sec-intro">Introduction</a>
+                <a href="#sec-arch">Architecture</a>
+                <a href="#sec-modules">Modules</a>
+                <a href="#sec-testing">Testing</a>
+                <a href="#sec-conclusion">Conclusion</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="btn" id="themeBtn" onclick="toggleTheme()">&#127769; Dark Mode</button>
+                <button class="btn btn-primary" onclick="window.print()">&#128424; Print / Save PDF</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Academic Title Banner -->
+    <div class="cover-banner">
+        <div class="cover-inner">
+            <div class="report-badge">University Project &amp; Internship Technical Report</div>
+            <h1>MSc Computer Science — Computational Calculator Suite</h1>
+            <p>
+                Technical documentation, software architecture analysis, module explanations, and verification report for the self-contained web application <code>UrviBhatti_Calculator_Website_001.html</code>.
+            </p>
+            <div class="meta-grid">
+                <div class="meta-card">
+                    <label>Student Name</label>
+                    <span>Urvi Dineshbhai Bhatti</span>
+                </div>
+                <div class="meta-card">
+                    <label>Enrollment Number</label>
+                    <span>2878059</span>
+                </div>
+                <div class="meta-card">
+                    <label>Program</label>
+                    <span>MSc Computer Science</span>
+                </div>
+                <div class="meta-card">
+                    <label>Project File</label>
+                    <span>UrviBhatti_Calculator_Website_001.html</span>
+                </div>
+                <div class="meta-card">
+                    <label>University / Department</label>
+                    <span>Department of Computer Science</span>
+                </div>
+                <div class="meta-card">
+                    <label>Submission Date</label>
+                    <span>December 2026</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <!-- Key Metrics -->
+        <div class="kpi-row">
+            <div class="kpi-box">
+                <div class="kpi-num">6</div>
+                <div class="kpi-txt">Integrated Computational Modules</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-num">0</div>
+                <div class="kpi-txt">External Libraries / Dependencies</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-num">64-Bit</div>
+                <div class="kpi-txt">BigInt ALU &amp; IEEE-754 Precision</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-num">100%</div>
+                <div class="kpi-txt">Offline &amp; CSP-Compliant Parsers</div>
+            </div>
+        </div>
+
+        <!-- Section 1: Introduction & Objectives -->
+        <section id="sec-intro" class="card">
+            <div class="sec-title-bar">
+                <span class="sec-num">01</span>
+                <h2>Project Overview &amp; Objectives</h2>
+            </div>
+            <p>
+                The <strong>MSc Computer Science — Computational Calculator Suite</strong> is a portable, single-file web application designed to unify core mathematical, algorithmic, and computer architecture utilities into a single browser-based academic environment. Built exclusively with semantic HTML5, CSS3 custom properties, and vanilla ES6+ JavaScript, the system operates entirely offline with zero external runtime dependencies.
+            </p>
+            <div class="callout-box">
+                <strong>Primary Engineering Goal:</strong> Provide postgraduate computer science students and evaluators with a secure, Content Security Policy (CSP) compliant computational suite that replaces unsafe dynamic code execution (<code>eval()</code> / <code>new Function()</code>) with deterministic custom recursive-descent parsers and native binary data structures.
+            </div>
+            <ul class="styled-list">
+                <li><strong>Unified Multi-Domain Workbench:</strong> Combines six specialized calculators—Scientific Arithmetic, 64-Bit Programmer ALU, 2D Function Grapher &amp; Calculus, Matrix &amp; Linear Algebra, Discrete Mathematics &amp; Solvers, and CS Diagnostics (Statistics, IEEE-754, Truth Tables, Big-O, and Storage Conversion).</li>
+                <li><strong>Auditability &amp; Reproducibility:</strong> Includes a persistent <strong>Computation Audit Tape</strong> sidebar backed by <code>localStorage</code> with one-click result recall and plain-text (<code>.TXT</code>) export containing student metadata.</li>
+                <li><strong>Self-Documenting User Experience:</strong> Embeds structured "How to Use &amp; Worked Examples" cards inside every module alongside keyboard shortcuts and an interactive post-calculation reset guide.</li>
+            </ul>
+        </section>
+
+        <!-- Section 2: System Architecture -->
+        <section id="sec-arch" class="card">
+            <div class="sec-title-bar">
+                <span class="sec-num">02</span>
+                <h2>System Architecture &amp; Core Algorithms</h2>
+            </div>
+            <p>
+                The application follows a modular three-tier client-side architecture encapsulated within ~1,537 lines of clean, maintainable code:
+            </p>
+            <div class="arch-grid">
+                <div class="arch-card">
+                    <span class="arch-tag">Layer 01 &bull; UI &amp; Theme System</span>
+                    <h3>Responsive Dual-Theme Interface</h3>
+                    <p>Uses CSS variables (<code>:root</code> and <code>[data-theme="dark"]</code>) for seamless Light/Dark mode toggling, sticky header metadata pills, horizontal tab navigation, High-DPI HTML5 Canvas rendering, and accessible modal dialogs.</p>
+                </div>
+                <div class="arch-card">
+                    <span class="arch-tag">Layer 02 &bull; Parsers &amp; Math Core</span>
+                    <h3>Recursive-Descent &amp; Binary Engines</h3>
+                    <p>Implements <code>evalMathExpression()</code> with lexical tokenization, implicit multiplication injection (e.g., <code>2x</code>, <code>2pi</code>), right-associative exponentiation, <code>BigInt</code> bitmasking, and <code>ArrayBuffer</code>/<code>DataView</code> IEEE-754 inspection.</p>
+                </div>
+                <div class="arch-card">
+                    <span class="arch-tag">Layer 03 &bull; State &amp; Audit Tape</span>
+                    <h3>Local Persistence &amp; Export</h3>
+                    <p>Captures up to 50 timestamped calculations in <code>localStorage</code> (<code>msc_cs_calc_tape_v4</code>), allowing click-to-load/copy actions and downloadable <code>MSc_CS_Calculator_Audit_Tape.txt</code> reports.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Module Explanations & Interactive Explorer -->
+        <section id="sec-modules" class="card">
+            <div class="sec-title-bar">
+                <span class="sec-num">03</span>
+                <h2>Overview &amp; Detailed Analysis of the 6 Computational Modules</h2>
+            </div>
+            <p>
+                Each tab in the web application addresses a distinct branch of postgraduate computer science and applied mathematics. Below is a concise explanation of what each module does and its academic purpose:
+            </p>
+
+            <!-- At-a-Glance Explanations of All 6 Modules -->
+            <div class="mod-overview-grid">
+                <div class="mod-summary-card">
+                    <div>
+                        <div class="mod-summary-header">
+                            <span class="mod-num-badge">MODULE 01</span>
+                            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">Algebra &amp; Trig</span>
+                        </div>
+                        <h3>Standard &amp; Scientific Calculator</h3>
+                        <p>
+                            Handles everyday arithmetic alongside scientific operations including trigonometry (DEG/RAD), inverse &amp; hyperbolic functions, logarithms (<code>log₁₀</code>, <code>ln</code>), factorials, powers, roots, and combinatorics (<code>nPr</code>, <code>nCr</code>). It also provides memory registers (<code>MC/MR/M+/M-/MS</code>) and an <code>Ans</code> recall button.
+                        </p>
+                    </div>
+                    <div class="mod-purpose">
+                        <strong>Academic Purpose:</strong> Demonstrates safe recursive-descent expression parsing with operator precedence and IEEE-754 double-precision error handling.
+                    </div>
+                </div>
+
+                <div class="mod-summary-card" style="border-top-color: var(--cyan);">
+                    <div>
+                        <div class="mod-summary-header">
+                            <span class="mod-num-badge" style="color:var(--cyan);">MODULE 02</span>
+                            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">Computer Architecture</span>
+                        </div>
+                        <h3>Programmer &amp; Bitwise ALU</h3>
+                        <p>
+                            Simulates a 64-bit Arithmetic Logic Unit (ALU) capable of live base conversion across Hexadecimal (<code>HEX</code>), Decimal (<code>DEC</code>), Octal (<code>OCT</code>), and Binary (<code>BIN</code>). Users can switch word widths (8, 16, 32, 64-bit), toggle Signed Two's Complement mode, run bitwise logic gates (<code>AND, OR, XOR, NOT, NAND, NOR</code>), and click individual bits in a 32-bit register.
+                        </p>
+                    </div>
+                    <div class="mod-purpose">
+                        <strong>Academic Purpose:</strong> Visualizes low-level register manipulation, bitmasking, logical shifts (<code>&lt;&lt; 1</code>, <code>&gt;&gt; 1</code>), and signed integer overflow behavior.
+                    </div>
+                </div>
+
+                <div class="mod-summary-card" style="border-top-color: var(--emerald);">
+                    <div>
+                        <div class="mod-summary-header">
+                            <span class="mod-num-badge" style="color:var(--emerald); background:var(--emerald-soft);">MODULE 03</span>
+                            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">Numerical Methods</span>
+                        </div>
+                        <h3>2D Function Grapher &amp; Calculus</h3>
+                        <p>
+                            Plots up to two continuous mathematical curves, <code>f(x)</code> and <code>g(x)</code>, simultaneously on a zoomable High-DPI HTML5 Canvas. Beneath the graph, a numerical calculus workbench evaluates first derivatives <code>f'(x₀)</code>, definite integrals <code>&int;<sub>a</sub><sup>b</sup> f(x)dx</code>, and equation roots <code>f(x) = 0</code>.
+                        </p>
+                    </div>
+                    <div class="mod-purpose">
+                        <strong>Academic Purpose:</strong> Implements classical numerical analysis algorithms—Central Difference, Composite Simpson's 1/3 Rule, and Newton-Raphson iteration.
+                    </div>
+                </div>
+
+                <div class="mod-summary-card" style="border-top-color: var(--purple);">
+                    <div>
+                        <div class="mod-summary-header">
+                            <span class="mod-num-badge" style="color:var(--purple); background:var(--purple-soft);">MODULE 04</span>
+                            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">Linear Algebra</span>
+                        </div>
+                        <h3>Matrix &amp; Linear Algebra Engine</h3>
+                        <p>
+                            Supports <code>2&times;2</code> and <code>3&times;3</code> matrices with quick-fill helpers (Identity <code>I</code>, Random, Zero). Performs matrix addition (<code>A + B</code>), subtraction (<code>A &minus; B</code>), multiplication (<code>A &times; B</code>), determinant <code>det(A)</code>, transpose, trace, matrix inversion <code>A⁻¹</code>, and eigenvalue extraction.
+                        </p>
+                    </div>
+                    <div class="mod-purpose">
+                        <strong>Academic Purpose:</strong> Automates linear transformations, singularity detection, and spectral analysis essential for graphics and machine learning.
+                    </div>
+                </div>
+
+                <div class="mod-summary-card" style="border-top-color: var(--cyan);">
+                    <div>
+                        <div class="mod-summary-header">
+                            <span class="mod-num-badge" style="color:var(--cyan);">MODULE 05</span>
+                            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">Cryptography &amp; Algebra</span>
+                        </div>
+                        <h3>Discrete Math &amp; Equation Solvers</h3>
+                        <p>
+                            Combines a Number Theory analyzer—computing Greatest Common Divisor (GCD), Least Common Multiple (LCM), primality, prime factorization, Euler's Totient <code>&phi;(A)</code>, and modular exponentiation <code>A^B mod M</code>—with dedicated solvers for quadratic equations and <code>2&times;2</code> linear systems.
+                        </p>
+                    </div>
+                    <div class="mod-purpose">
+                        <strong>Academic Purpose:</strong> Bridges discrete mathematics and public-key cryptography foundations (such as RSA modular arithmetic) with algebraic root-finding.
+                    </div>
+                </div>
+
+                <div class="mod-summary-card" style="border-top-color: var(--amber);">
+                    <div>
+                        <div class="mod-summary-header">
+                            <span class="mod-num-badge" style="color:var(--amber); background:var(--amber-soft);">MODULE 06</span>
+                            <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">CS Diagnostics</span>
+                        </div>
+                        <h3>Stats, IEEE-754 &amp; Logic Gates</h3>
+                        <p>
+                            Integrates four computer science utilities: a descriptive statistics engine (mean, median, mode, population/sample standard deviation), a live 32-bit IEEE-754 floating-point binary/hex inspector, a Boolean truth-table generator, and a Big-O complexity &amp; SI/IEC storage unit converter.
+                        </p>
+                    </div>
+                    <div class="mod-purpose">
+                        <strong>Academic Purpose:</strong> Connects empirical data analysis, hardware floating-point memory layout, digital logic circuits, and asymptotic algorithm complexity.
+                    </div>
+                </div>
+            </div>
+
+            <p style="margin-top: 8px;"><strong>Interactive Technical Breakdown:</strong> Select any module tab below to inspect its specific implementation details and verified worked examples:</p>
+
+            <div class="mod-tab-bar" id="modTabBar">
+                <button class="mod-tab active" onclick="showModule(0)">1. Standard &amp; Scientific</button>
+                <button class="mod-tab" onclick="showModule(1)">2. Programmer &amp; Bitwise ALU</button>
+                <button class="mod-tab" onclick="showModule(2)">3. 2D Grapher &amp; Calculus</button>
+                <button class="mod-tab" onclick="showModule(3)">4. Matrix &amp; Linear Algebra</button>
+                <button class="mod-tab" onclick="showModule(4)">5. Discrete Math &amp; Solvers</button>
+                <button class="mod-tab" onclick="showModule(5)">6. Stats, IEEE-754 &amp; Logic</button>
+            </div>
+
+            <div class="mod-viewer" id="modViewerBox"></div>
+        </section>
+
+        <!-- Section 4: Testing & Verification -->
+        <section id="sec-testing" class="card">
+            <div class="sec-title-bar">
+                <span class="sec-num">04</span>
+                <h2>Verification &amp; Test Suite Results</h2>
+            </div>
+            <p>
+                Each module was validated against analytical benchmarks, boundary conditions (such as division by zero, singular matrices, and domain errors), and the built-in worked examples:
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Test Case / Expression</th>
+                            <th>Computational Method</th>
+                            <th>Verified Output</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. Scientific</strong></td>
+                            <td><code>sin(30) + cos(60)</code> (DEG); <code>6 nCr 2</code></td>
+                            <td>DEG-to-RAD conversion &amp; multiplicative combinatorics</td>
+                            <td><code>1</code> and <code>15</code></td>
+                            <td><span class="pass-pill">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Programmer ALU</strong></td>
+                            <td><code>DEC 255</code>; <code>HEX AF AND 0F</code>; <code>5 &lt;&lt; 2</code></td>
+                            <td>64-bit <code>BigInt</code> bitmasking &amp; logical bit shifting</td>
+                            <td><code>HEX: FF</code>; <code>HEX: F (15)</code>; <code>DEC: 20</code></td>
+                            <td><span class="pass-pill">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Calculus</strong></td>
+                            <td><code>f(x) = x^3 - 3*x</code>: <code>f'(2)</code>, <code>&int;<sub>0</sub><sup>2</sup> f(x)dx</code>, root at <code>x₀=1.5</code></td>
+                            <td>Central Difference, Simpson's 1/3 Rule (n=200), Newton-Raphson</td>
+                            <td><code>f'(2) = 9</code>, <code>Area = -2</code>, <code>x &approx; 1.7320508</code></td>
+                            <td><span class="pass-pill">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. Matrix Engine</strong></td>
+                            <td><code>A = [[2, 1], [1, 2]]</code>: <code>det(A)</code>, <code>Inverse(A)</code>, <code>Eigenvalues(A)</code></td>
+                            <td>Laplace expansion, adjugate inverse, characteristic quadratic</td>
+                            <td><code>det = 3</code>, <code>tr = 4</code>, <code>&lambda;₁ = 3, &lambda;₂ = 1</code></td>
+                            <td><span class="pass-pill">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. Discrete Math</strong></td>
+                            <td><code>A=84, B=30, M=17</code>; <code>x² - 5x + 6 = 0</code>; <code>2x+3y=8, 5x-y=3</code></td>
+                            <td>Euclidean GCD, Totient <code>&phi;(n)</code>, Square-and-Multiply, Cramer's Rule</td>
+                            <td><code>GCD=6, &phi;=24, Mod=1</code>; <code>x₁=3, x₂=2</code>; <code>x=1, y=2</code></td>
+                            <td><span class="pass-pill">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>6. CS Diagnostics</strong></td>
+                            <td><code>[10, 20, 20, 30]</code>; Float <code>-13.625</code>; <code>(A AND B) OR (NOT C)</code></td>
+                            <td>Population/Sample variance, <code>DataView</code> Float32, Boolean AST</td>
+                            <td><code>Mean=20, &sigma;=7.07107</code>; <code>0xC15A0000</code>; 8-row table</td>
+                            <td><span class="pass-pill">PASS</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 5: Learning Outcomes & Conclusion -->
+        <section id="sec-conclusion" class="card">
+            <div class="sec-title-bar">
+                <span class="sec-num">05</span>
+                <h2>Conclusion &amp; Key Learning Outcomes</h2>
+            </div>
+            <p>
+                Developing the <strong>Computational Calculator Suite</strong> demonstrated how theoretical computer science concepts—formal language parsing, floating-point representation, discrete number theory, and numerical approximation—can be engineered into an intuitive, zero-dependency web application.
+            </p>
+            <ul class="styled-list">
+                <li><strong>Compiler &amp; Formal Grammar Implementation:</strong> Designing recursive-descent parsers for algebraic and Boolean grammars eliminated security vulnerabilities associated with dynamic evaluation while supporting rich syntax features like implicit multiplication.</li>
+                <li><strong>Hardware Data Representation:</strong> Combining <code>BigInt</code> word-size masking with <code>DataView</code> IEEE-754 bit extraction provided accurate low-level hardware simulation directly inside standard browser runtimes.</li>
+                <li><strong>Future Scope:</strong> Potential extensions include <code>N&times;N</code> Gaussian elimination with partial pivoting, symbolic differentiation, and CSV dataset import/export for statistical analysis.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        MSc Computer Science Submission Report &bull; Student: <strong>Urvi Dineshbhai Bhatti</strong> &bull; Enrollment No: <strong>2878059</strong>
+    </footer>
+
+    <script>
+        const moduleDetails = [
+            {
+                title: "Module 1: Standard & Scientific Calculator",
+                desc: "IEEE-754 double-precision scientific calculator supporting DEG/RAD angle modes, 2nd inverse trigonometry, hyperbolic functions, logarithms, combinatorics (nPr, nCr), memory registers (MC, MR, M+, M-, MS), Ans recall, and a post-calculation reset helper banner.",
+                specs: [
+                    "Recursive-descent parser handles operator precedence, implicit multiplication, and auto-closes unclosed parentheses.",
+                    "Dedicated error detection for Division by Zero and mathematical Domain Errors (e.g., sqrt(-1), 171!).",
+                    "Keyboard shortcuts: 0-9, + - * / ^ ( ), Enter (=), Delete (CE), and Escape (AC)."
+                ],
+                examples: [
+                    { name: "Trigonometry (DEG)", expr: "sin(30) + cos(60)", out: "1" },
+                    { name: "Combinatorics", expr: "6 nCr 2", out: "15" },
+                    { name: "Logarithm & Power", expr: "log10(1000) + 2^5", out: "35" }
+                ]
+            },
+            {
+                title: "Module 2: Programmer & Bitwise ALU",
+                desc: "64-bit Computer Architecture Arithmetic Logic Unit implemented with JavaScript BigInt. Synchronizes HEX, DEC, OCT, and 4-bit grouped BIN representations in real time alongside a clickable 32-bit flip register.",
+                specs: [
+                    "Supports QWORD (64-bit), DWORD (32-bit), WORD (16-bit), and BYTE (8-bit) word widths.",
+                    "Toggles between Signed (Two's Complement) and Unsigned integer views.",
+                    "Bitwise gates (AND, OR, XOR, NOT, NAND, NOR), logical shifts (<< 1, >> 1), and automatic radix-aware key disabling."
+                ],
+                examples: [
+                    { name: "Base Conversion", expr: "DEC 255", out: "HEX: FF | OCT: 377 | BIN: 1111 1111" },
+                    { name: "Bitwise Masking", expr: "HEX AF AND 0F", out: "HEX: F (DEC: 15)" },
+                    { name: "Logical Left Shift", expr: "DEC 5 << 1 (twice)", out: "DEC: 20 (BIN: 0001 0100)" }
+                ]
+            },
+            {
+                title: "Module 3: 2D Function Grapher & Numerical Calculus",
+                desc: "High-DPI HTML5 Canvas function plotter rendering dual curves f(x) and g(x) with interactive zoom controls and a three-tool numerical calculus workbench.",
+                specs: [
+                    "Central-difference numerical derivative f'(x₀) with step size h = 1e-6.",
+                    "Composite Simpson's 1/3 Rule definite integral over [a, b] using n = 200 subintervals.",
+                    "Newton-Raphson iterative root solver (up to 50 iterations, convergence tolerance 1e-10)."
+                ],
+                examples: [
+                    { name: "Derivative (f(x) = x^3 - 3*x)", expr: "x₀ = 2", out: "f'(2) = 9" },
+                    { name: "Definite Integral", expr: "a = 0, b = 2", out: "Area = -2" },
+                    { name: "Newton-Raphson Root", expr: "Guess x₀ = 1.5", out: "x ≈ 1.7320508" }
+                ]
+            },
+            {
+                title: "Module 4: Matrix & Linear Algebra Engine",
+                desc: "Interactive 2×2 and 3×3 matrix computation engine with quick-fill presets (Identity I, Random Rnd, Zero 0) for binary matrix operations and unary decompositions.",
+                specs: [
+                    "Computes A + B, A − B, and A × B matrix multiplication.",
+                    "Calculates determinant det(A), Transpose(A), Trace(A), and cofactor/adjugate Inverse(A) with singularity checks.",
+                    "Computes real and complex conjugate eigenvalues (λ₁, λ₂) for 2×2 matrices."
+                ],
+                examples: [
+                    { name: "Determinant & Trace", expr: "A = [[2, 1], [1, 2]]", out: "det(A) = 3 | tr(A) = 4" },
+                    { name: "Inverse Matrix A⁻¹", expr: "A = [[2, 1], [1, 2]]", out: "[ 0.6667  -0.3333 ] / [ -0.3333  0.6667 ]" },
+                    { name: "Eigenvalues", expr: "A = [[2, 1], [1, 2]]", out: "λ₁ = 3, λ₂ = 1" }
+                ]
+            },
+            {
+                title: "Module 5: Discrete Math & Equation Solvers",
+                desc: "Number theory analyzer and algebraic equation solver suite covering Euclidean algorithms, modular arithmetic, quadratic equations, and 2×2 linear systems.",
+                specs: [
+                    "Computes GCD, LCM, primality testing, prime factorization, Euler's Totient φ(A), and BigInt modular exponentiation A^B mod M.",
+                    "Quadratic solver handles real, repeated, and complex conjugate roots via discriminant Δ = b² − 4ac.",
+                    "2×2 Linear System solver applies Cramer's Rule and identifies parallel or dependent equations."
+                ],
+                examples: [
+                    { name: "Number Theory", expr: "A=84, B=30, M=17", out: "GCD=6, LCM=420, φ(84)=24, Mod=1" },
+                    { name: "Quadratic Roots", expr: "x² - 5x + 6 = 0", out: "Δ = 1 → x₁ = 3, x₂ = 2" },
+                    { name: "Cramer's Rule System", expr: "2x+3y=8, 5x−y=3", out: "x = 1, y = 2" }
+                ]
+            },
+            {
+                title: "Module 6: Stats, IEEE-754 & Logic Gates",
+                desc: "Computer science diagnostics module integrating descriptive statistics, 32-bit IEEE-754 floating-point inspection, Boolean truth table generation, Big-O complexity analysis, and SI/IEC storage conversion.",
+                specs: [
+                    "Computes Count, Sum, Mean, Median, Mode, Range, Population Std Dev (σ), and Sample Std Dev (s).",
+                    "Uses ArrayBuffer and DataView to inspect exact 32-bit Sign, 8-bit Biased Exponent, 23-bit Mantissa, and Hex.",
+                    "Custom CSP-safe Boolean parser generates truth tables for A, B, C using AND, OR, NOT, XOR."
+                ],
+                examples: [
+                    { name: "Dataset Statistics", expr: "10, 20, 20, 30", out: "N=4, Mean=20, Median=20, σ=7.07107" },
+                    { name: "IEEE-754 Float32", expr: "-13.625", out: "Hex: 0xC15A0000 | Sign: 1 | Exp: 10000010 (2³)" },
+                    { name: "Boolean Truth Table", expr: "(A AND B) OR (NOT C)", out: "8-row truth table (5 true outputs)" }
+                ]
+            }
+        ];
+
+        function showModule(index) {
+            document.querySelectorAll('.mod-tab').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === index);
+            });
+            const m = moduleDetails[index];
+            document.getElementById('modViewerBox').innerHTML = `
+                <h3 style="font-size:17.5px; color:var(--text-primary); margin-bottom:8px;">${m.title}</h3>
+                <p style="margin-bottom:0;">${m.desc}</p>
+                <div class="mod-viewer-grid">
+                    <div class="detail-panel">
+                        <h4>Implementation &amp; Features</h4>
+                        <ul class="styled-list" style="margin-bottom:0;">
+                            ${m.specs.map(s => `<li>${s}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="detail-panel">
+                        <h4>Verified Worked Examples</h4>
+                        ${m.examples.map(e => `
+                            <div class="example-item">
+                                <strong>${e.name}:</strong> ${e.expr}<br>
+                                Expected Output: <span>${e.out}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            document.getElementById('themeBtn').innerHTML = next === 'dark' ? '&#9728;&#65039; Light Mode' : '&#127769; Dark Mode';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => showModule(0));
+    </script>
+</body>
+</html>
